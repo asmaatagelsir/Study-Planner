@@ -7,7 +7,7 @@ The application was developed incrementally through five phases, starting with a
 ## Group 11
 
 | # | Registration Number |
-|---|-------------------|
+|---|---|
 | 1 | 25904/2024 |
 | 2 | 26057/2024 |
 | 3 | 26308/2024 |
@@ -48,7 +48,8 @@ The first phase introduced the basic application layout using Flutter widgets. I
 
 The original Phase 1 submission used an earlier version of the interface. The UI was subsequently redesigned, and the updated version shown below reflects the design used throughout the later phases.
 
-**Features:**
+### Features
+
 - Gradient AppBar
 - Welcome banner
 - Study goals heading
@@ -67,7 +68,8 @@ The second phase introduced interactive study goals using an in-memory list. Use
 
 The interface from the original Phase 2 submission was later redesigned. The screenshots below show the updated version of the application.
 
-**Features:**
+### Features
+
 - Stateful goal list
 - Add goals
 - Mark goals as completed
@@ -92,7 +94,8 @@ The third phase introduced statistics to help users track their study progress. 
 
 Reusable widgets were also introduced to make the interface more organized and maintainable.
 
-**Features:**
+### Features
+
 - Total study hours
 - Completed goals count
 - Remaining goals count
@@ -102,9 +105,15 @@ Reusable widgets were also introduced to make the interface more organized and m
 - Empty-state message when there are no goals
 - Statistics update when goals change
 
-### Screenshot
+### Screenshots
 
-![Phase 3](screenshots/phase3_statistics%20and%20cards.png)
+**Statistics**
+
+![Phase 3 Statistics](screenshots/phase3_statistics%20and%20cards.png)
+
+**Empty State**
+
+![Phase 3 Empty State](screenshots/empty_state.png)
 
 ---
 
@@ -114,7 +123,8 @@ The fourth phase introduced a separate screen for creating study goals. Users ca
 
 The new goal is returned to the main screen through navigation.
 
-**Features:**
+### Features
+
 - Separate Add Goal screen
 - Subject input
 - Study hours input
@@ -142,7 +152,7 @@ The new goal is returned to the main screen through navigation.
 
 ---
 
-## Phase 5 – Firebase Integration
+## Phase 5: Firebase Integration
 
 In this phase, Firebase Cloud Firestore was integrated to provide persistent storage for study goals. Instead of storing goals temporarily in memory, the application now stores them in Firestore, allowing data to remain available when the application is reopened.
 
@@ -158,6 +168,12 @@ In this phase, Firebase Cloud Firestore was integrated to provide persistent sto
 ### Demo Video
 
 [▶ Watch the Phase 5 Screen Recording](https://github.com/asmaatagelsir/Study-Planner/issues/1#issue-6678400070)
+
+---
+
+## Workflow
+
+![My Study Planner Workflow](screenshots/study_planner_full_workflow.png)
 
 ---
 
