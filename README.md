@@ -1,53 +1,187 @@
 # My Study Planner
 
-A Flutter mobile app that helps students plan their study time. You write down what you want to study and for how many hours, tick the goals you finish, and remove the ones you no longer need.
+A Flutter application that helps students organize their study time. Users can create study goals, assign study hours, track completed goals, view statistics, and manage their goals through a simple interface.
 
-The app is built step by step in 5 phases: a static screen, a working list, statistics, a second screen with a form, and a database so goals are saved when the app closes.
+The application was developed incrementally through five phases, starting with a static interface and progressing to an interactive study planner with statistics, form validation, and cloud database persistence using Firebase Firestore.
 
 ## Group 11
 
 | # | Registration Number |
-|---|---------------------|
+|---|-------------------|
 | 1 | 25904/2024 |
 | 2 | 26057/2024 |
 | 3 | 26308/2024 |
 | 4 | 26323/2024 |
 | 5 | 27444/2024 |
 
-## Progress
+## Development Progress
 
-| Phase | What it adds | Status |
-|:---:|---|:---:|
-| 1 | Static screen with fixed goal cards | Done |
-| 2 | Working list: add, tick and delete goals | Done |
-| 3 | Statistics and cards | Not started |
-| 4 | Second screen with a validated form | Not started |
-| 5 | Database with sqflite | Not started |
+| Phase | Description | Status |
+|---|---|---|
+| 1 | Static screen and UI layout | Completed |
+| 2 | Interactive study goals | Completed |
+| 3 | Statistics and reusable widgets | Completed |
+| 4 | Add-goal screen and validation | Completed |
+| 5 | Database persistence using Firebase Firestore | Completed |
 
 ## Design
 
-An orange and pink palette (`#F57E1E` and `#F52380`) on a warm off-white background, with a gradient AppBar and banner and white rounded goal cards.
+The application uses an orange and pink color palette on a warm off-white background.
+
+- Orange: `#F57E1E`
+- Pink: `#F52380`
+- Warm off-white background
+- Gradient AppBar and welcome banner
+- Rounded white goal cards
+- Statistics circles
+- Simple and consistent interface
+
+## UI Redesign
+
+During development, the application's interface was redesigned and improved. The updated design was applied throughout the project, including Phases 1 and 2, so the screenshots below represent the updated version of the application rather than the earlier interface used during the initial submissions.
+
+---
 
 ## Phase 1: Static Screen
 
-Fixed content only: a gradient AppBar, a welcome banner, the heading "My Study Goals", five goal cards and an "Add goal" button that does nothing yet.
+The first phase introduced the basic application layout using Flutter widgets. It included the AppBar, welcome banner, study goals heading, goal cards, and Add Goal button.
 
-<p align="center">
-  <img src="screenshots/PHASE1.png" alt="Phase 1: static screen" width="280">
-</p>
+The original Phase 1 submission used an earlier version of the interface. The UI was subsequently redesigned, and the updated version shown below reflects the design used throughout the later phases.
+
+**Features:**
+- Gradient AppBar
+- Welcome banner
+- Study goals heading
+- Static goal cards
+- Add Goal floating action button
+
+### Screenshot (Updated Version)
+
+![Phase 1 Updated](screenshots/PHASE1_updated.png)
+
+---
 
 ## Phase 2: Working List
 
-The goals are now stored in a list and every change updates the screen. The "Add goal" button adds a goal, tapping a card ticks it as done, and the bin icon removes it.
+The second phase introduced interactive study goals using an in-memory list. Users could add goals, mark goals as completed, and delete goals. Changes to the list are reflected immediately in the interface.
 
-### Adding New Goals
+The interface from the original Phase 2 submission was later redesigned. The screenshots below show the updated version of the application.
 
-<p align="center">
-  <img src="screenshots/PHASE2_adding_new_labels.png" alt="Phase 2: adding new goals" width="280">
-</p>
+**Features:**
+- Stateful goal list
+- Add goals
+- Mark goals as completed
+- Delete goals
+- UI updates using `setState()`
 
-### Selecting and Removing Goals
+### Screenshots (Updated Version)
 
-<p align="center">
-  <img src="screenshots/phase2_selecting_and_removing_goals.png" alt="Phase 2: selecting and removing goals" width="280">
-</p>
+**Adding Goals**
+
+![Phase 2 Adding Goals Updated](screenshots/PHASE2_adding_new_labels_updated.png)
+
+**Selecting and Removing Goals**
+
+![Phase 2 Selecting and Removing Goals Updated](screenshots/phase2_selecting_and_removing_goals_updated.png)
+
+---
+
+## Phase 3: Statistics and Reusable Widgets
+
+The third phase introduced statistics to help users track their study progress. The application calculates total study hours, completed goals, and remaining goals based on the current list of study goals.
+
+Reusable widgets were also introduced to make the interface more organized and maintainable.
+
+**Features:**
+- Total study hours
+- Completed goals count
+- Remaining goals count
+- Calculations using `fold()` and `where()`
+- Reusable `StatCircle` widget
+- Layout using `Row` and `Expanded`
+- Empty-state message when there are no goals
+- Statistics update when goals change
+
+### Screenshot
+
+![Phase 3](screenshots/PHASE3.png)
+
+---
+
+## Phase 4: Add Goal Screen
+
+The fourth phase introduced a separate screen for creating study goals. Users can enter a subject and the number of study hours, with input validation to ensure the information is valid.
+
+The new goal is returned to the main screen through navigation.
+
+**Features:**
+- Separate Add Goal screen
+- Subject input
+- Study hours input
+- Input validation
+- Navigation using `Navigator.push()` and `Navigator.pop()`
+- Text controller management and disposal
+
+### Screenshots
+
+**1. Home Screen**
+
+![Phase 4 Home Screen](screenshots/PHASE4_home_screen.png)
+
+**2. Add Goal Screen**
+
+![Phase 4 Add Goal Screen](screenshots/PHASE4_add_goal_screen.png)
+
+**3. Input Validation**
+
+![Phase 4 Validation](screenshots/PHASE4_validation.png)
+
+**4. Successfully Added Goal**
+
+![Phase 4 Successfully Added Goal](screenshots/PHASE4_successfully_added_goal.png)
+
+---
+
+## Phase 5: Database Persistence with Firebase
+
+The fifth phase introduced persistent storage using Firebase Firestore. Study goals are stored in the cloud, allowing the application to retrieve saved goals when reopened.
+
+Database operations are organized in a separate database helper file to keep the code structured.
+
+**Features:**
+- Firebase initialization
+- Cloud database storage using Firebase Firestore
+- Insert new goals
+- Retrieve saved goals
+- Update completion status
+- Delete goals
+- Persistent data across app restarts
+- Firestore document IDs for goal management
+- Goal ordering using creation timestamps
+
+### Screenshot
+
+![Phase 5](screenshots/PHASE5.png)
+
+---
+
+## Technologies Used
+
+- Flutter
+- Dart
+- Firebase Core
+- Firebase Cloud Firestore
+
+## Project Structure
+
+The application separates the main UI and database operations to keep the code organized.
+
+| File | Description |
+|---|---|
+| `main.dart` | Application UI, navigation, goal management, and statistics |
+| `database_helper.dart` | Firebase database operations |
+| `firebase_options.dart` | Firebase platform configuration |
+
+---
+
+Developed as a Mobile Application Development project – Group 11.

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:firebase_core/firebase_core.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
-import 'firebase_options.dart';
+import 'database_helper.dart' as db;
 
 
 //STATIC: colors used
@@ -18,7 +16,6 @@ const LinearGradient mixGradien = LinearGradient(
   begin: Alignment.topLeft,
   end: Alignment.bottomRight,
 );
-
 AppBar gradienAppBar (String title){
   return AppBar(
     title: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontFamily: 'georgia' ),),
@@ -29,17 +26,13 @@ AppBar gradienAppBar (String title){
     ),
   );
 }
-
+// logic : start firebase and then run the app 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-
+  await db.initDatabase();
   runApp(const MyApp());
 }
-
+// logic : root of the app, sets the title and theme
 class MyApp extends StatelessWidget {
   const MyApp({super.key});
    @override
@@ -57,103 +50,105 @@ class MyApp extends StatelessWidget {
     );
   }
 }
-// hhome screen
+
+// static: statefull home screen
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
-
   @override
   State<HomePage> createState() => _HomePageState();
 }
-
 class _HomePageState extends State<HomePage> {
   // LOGIC: the goals, a list of maps with three keys
   List<Map<String, dynamic>> goals = [];
-
-final CollectionReference goalsCollection =
-    FirebaseFirestore.instance.collection('goals');
-    @override
+// logik : true while the goals are loading 
+bool isLoading = true;
+// logic: load saved goals when screen opens
+   @override
 void initState() {
   super.initState();
   loadGoals();
 }
-
-Future<void> loadGoals() async {
-  final snapshot = await goalsCollection.get();
-
+// logic : show a short message
+void showError(String message) {
   if (!mounted) return;
-
-  setState(() {
-    goals = snapshot.docs.map((doc) {
-      return {
-        ...doc.data() as Map<String, dynamic>,
-        'id': doc.id,
-      };
-    }).toList();
-  });
+  ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(message)),
+  );
+}
+// logic: read saved goals from firestore
+Future<void> loadGoals() async {
+  try {
+    final saved = await db.getGoals();
+    if (!mounted) return;
+    setState(() {
+      goals = saved;
+      isLoading = false;
+    });
+  } catch (e) {
+    if (!mounted) return;
+    setState(() {
+      isLoading = false;
+    });
+    showError('Failed to load goals: $e');
+  }
 }
   // LOGIC: open the second screen and wait for the result
- Future<void> addGoal() async {
-  final result = await Navigator.push<Map<String, dynamic>>(
-    context,
-    MaterialPageRoute(builder: (context) => const AddGoalScreen()),
-  );
-
-  if (result == null) return;
-  if (!mounted) return;
-
-  final doc = await goalsCollection.add(result);
-
-  if (!mounted) return;
-
-  setState(() {
-    goals.add({
-      ...result,
-      'id': doc.id,
-    });
-  });
-}
+  Future<void> addGoal() async {
+    final result = await Navigator.push<Map<String, dynamic>>(
+      context,
+      MaterialPageRoute(builder: (context) => const AddGoalScreen()),
+    );
+    if (result == null) return;
+    if (!mounted) return;
+    try {
+      final String id = await db.insertGoal(result);
+      if (!mounted) return;
+      setState(() {
+        goals.add({ ...result, 'id': id});
+      });
+    } catch (e) {
+      showError('Failed to add goal: $e');
+    }
+  }
   // LOGIC: flip done between true and false
   Future<void> toggleGoal(int index) async {
-  String id = goals[index]['id'];
-  bool done = !goals[index]['done'];
-
-  await goalsCollection.doc(id).update({
-    'done': done,
-  });
-
-  if (!mounted) return;
-
-  setState(() {
-    goals[index]['done'] = done;
-  });
-}
-// LOGIC: delete a goal from Firestore and the list
-Future<void> deleteGoal(int index) async {
-  String id = goals[index]['id'];
-
-  await goalsCollection.doc(id).delete();
-
-  if (!mounted) return;
-
-  setState(() {
-    goals.removeAt(index);
-  });
-}
+    String id = goals[index]['id'];
+    bool done = !goals[index]['done'];
+    try {
+      await db.updateGoal(id, done);
+      if (!mounted) return;
+      setState(() {
+        goals[index]['done'] = done;
+      });
+    } catch (e) {
+      showError('Failed to update goal: $e');
+    }
+  }
+  // LOGIC: delete a goal from Firestore and the list
+  Future<void> deleteGoal(int index) async {
+    String id = goals[index]['id'];
+    try {
+      await db.deleteGoal(id);
+      if (!mounted) return;
+      setState(() {
+        goals.removeAt(index);
+      });
+    } catch (e) {
+      showError('Failed to delete goal: $e');
+    }
+  }
   // LOGIC: sum of all hours using fold
   int get totalHours {
     return goals.fold<int>(0, (sum, goal) => sum + (goal['hours'] as int));
   }
-
   // LOGIC: completed goals function using where
   int get completeGoals {
     return goals.where((goal) => goal['done'] == true).length;
   }
-
   // LOGIC: goals not finished yet
   int get remaininGoals {
     return goals.length - completeGoals;
   }
-
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -167,11 +162,18 @@ Future<void> deleteGoal(int index) async {
             // STATIC + CONNECTION: three circles, numbers from the getters
             Row(
               children: [
-                StatCircle(value: '$totalHours', label: 'Total hours', gradient: orangGradient),
-                StatCircle(value: '$completeGoals', label: 'Completed', gradient: mixGradien),
-                StatCircle(value: '$remaininGoals', label: 'Remaining', gradient: pinkGradient)
+                Expanded(
+                  child: StatCircle(value: '$totalHours', label: 'Total hours', gradient: orangGradient),
+                ),
+                Expanded(
+                  child: StatCircle(value: '$completeGoals', label: 'Completed', gradient: mixGradien),
+                ),
+                Expanded(
+                  child: StatCircle(value: '$remaininGoals', label: 'Remaining', gradient: pinkGradient),
+                ),
               ],
             ),
+            const SizedBox(height: 16),
             // STATIC: Heading
             const Text(
               'My Study Goals',
@@ -186,37 +188,45 @@ Future<void> deleteGoal(int index) async {
 
             // CONNECTIOn: one card for each goal map or message if no goal
             Expanded(
-              child: goals.isEmpty? const Center(
-                child: Text('No study goals yet. Start by adding your first goal!',textAlign: TextAlign.center,),
-              )  : ListView.builder(
-                itemCount: goals.length,
-                itemBuilder: (context, index) {
-                  Map<String, dynamic> goal = goals[index];
-                  bool done = goal['done'];
-                  return Card(
-                    color: done ? Colors.orange.shade100 : Colors.white,
-                    child: ListTile(
-                      onTap: () => toggleGoal(index),
-                      leading: Checkbox(
-                        value: done,
-                        activeColor: neonPink,
-                        onChanged: (_) => toggleGoal(index),
-                      ),
-                      title: Text(
-                        goal['subject'],
-                        style: TextStyle(
-                          decoration: done ? TextDecoration.lineThrough : null,
+              child: isLoading
+                  ? const Center(child: CircularProgressIndicator())
+                  : goals.isEmpty
+                      ? const Center(
+                          child: Text('No study goals yet. Start by adding your first goal!', textAlign: TextAlign.center,),)
+                      : ListView.builder(
+                          itemCount: goals.length,
+                          itemBuilder: (context, index) {
+                            Map<String, dynamic> goal = goals[index];
+                            bool done = goal['done'];
+                            return Card(
+                              color: done ? Colors.orange.shade100: Colors.white,
+                              child: ListTile(
+                                onTap: () => toggleGoal(index),
+                                leading: Checkbox(
+                                  value: done,
+                                  activeColor: neonPink,
+                                  onChanged: (_) => toggleGoal(index),
+                                ),
+                                title: Text(
+                                  goal['subject'],
+                                  style: TextStyle(
+                                    decoration: done
+                                        ? TextDecoration.lineThrough
+                                        : null,
+                                  ),
+                                ),
+                                subtitle: Text('${goal['hours']} hours'),
+                                trailing: IconButton(
+                                  onPressed: () => deleteGoal(index),
+                                  icon: const Icon(
+                                    Icons.delete_outline,
+                                    color: neonPink,
+                                  ),
+                                ),
+                              ),
+                            );
+                          },
                         ),
-                      ),
-                      subtitle: Text('${goal['hours']} hours'),
-                      trailing: IconButton(
-                        onPressed: () => deleteGoal(index),
-                        icon: const Icon(Icons.delete_outline, color: neonPink),
-                      ),
-                    ),
-                  );
-                },
-              ),
             ),
           ],
         ),
@@ -231,7 +241,8 @@ Future<void> deleteGoal(int index) async {
     );
   }
 }
-// STATIC: one stat circle 
+
+// STATIC: one reusable circle card
 class StatCircle extends StatelessWidget {
   final String value;
   final String label;
@@ -245,7 +256,7 @@ class StatCircle extends StatelessWidget {
   });
   @override
   Widget build(BuildContext context) {
-    return Expanded(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: AspectRatio(aspectRatio: 1, child: Container(decoration: BoxDecoration(shape: BoxShape.circle, gradient: gradient,),
+    return Padding(padding: const EdgeInsets.symmetric(horizontal: 6), child: AspectRatio(aspectRatio: 1, child: Container(decoration: BoxDecoration(shape: BoxShape.circle, gradient: gradient,),
     child: Column(
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
@@ -253,13 +264,12 @@ class StatCircle extends StatelessWidget {
         Text(label, textAlign: TextAlign.center, style: const TextStyle(color: Colors.white),),
       ],
     )
-    ),),),);
+    ),),);
   }
 }
-// STATIC: the second screen, stateful
+// STATIC: the second screen, stateful, it holds the form state
 class AddGoalScreen extends StatefulWidget {
   const AddGoalScreen({super.key});
-
   @override
   State<AddGoalScreen> createState() => _AddGoalScreenState();
 }
@@ -269,6 +279,7 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
   final TextEditingController hoursController = TextEditingController();
   String? subjectError;
   String? hoursError;
+  // logic : free the controllers when the scree closes
   @override
   void dispose() {
     subjectController.dispose();
@@ -295,38 +306,11 @@ class _AddGoalScreenState extends State<AddGoalScreen> {
   // STATIC: the form
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: gradienAppBar('Add Goal'),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          children: [
-            TextField(
-              controller: subjectController,
-              decoration: InputDecoration(
-                labelText: 'Subject',
-                errorText: subjectError,
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: hoursController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: 'Hours',
-                errorText: hoursError,
-              ),
-            ),
-            const SizedBox(height: 24),
-            SizedBox(
-              width: double.infinity,
-              child: ElevatedButton(
-                onPressed: save,
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: pantoneOrange,
-                  foregroundColor: Colors.white,
-                ),
-                child: const Text('Save'),
+    return Scaffold(appBar: gradienAppBar('Add Goal'),body: Padding( padding: const EdgeInsets.all(16),
+    child: Column(children: [ TextField(controller: subjectController, decoration: InputDecoration( labelText: 'Subject', errorText: subjectError,),),
+    const SizedBox(height: 16), TextField(controller: hoursController,keyboardType: TextInputType.number, decoration: InputDecoration(labelText: 'Hours', errorText: hoursError,),),
+    const SizedBox(height: 24),SizedBox( width: double.infinity, child: ElevatedButton( onPressed: save, style: ElevatedButton.styleFrom( backgroundColor: pantoneOrange, foregroundColor: Colors.white,),
+    child: const Text('Save'),
               ),
             ),
           ],
