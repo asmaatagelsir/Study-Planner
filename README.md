@@ -57,7 +57,7 @@ The original Phase 1 submission used an earlier version of the interface. The UI
 
 ### Screenshot (Updated Version)
 
-![Phase 1 Updated](screenshots/PHASE1_updated.png)
+![Phase 1 Updated](screenshots/phase1_updated.png)
 
 ---
 
@@ -78,7 +78,7 @@ The interface from the original Phase 2 submission was later redesigned. The scr
 
 **Adding Goals**
 
-![Phase 2 Adding Goals Updated](screenshots/PHASE2_adding_new_labels_updated.png)
+![Phase 2 Adding Goals Updated](screenshots/phase2_adding_new_goals_updated.png)
 
 **Selecting and Removing Goals**
 
@@ -104,7 +104,7 @@ Reusable widgets were also introduced to make the interface more organized and m
 
 ### Screenshot
 
-![Phase 3](screenshots/PHASE3.png)
+![Phase 3](screenshots/phase3_statistics%20and%20cards.png)
 
 ---
 
@@ -126,11 +126,11 @@ The new goal is returned to the main screen through navigation.
 
 **1. Home Screen**
 
-![Phase 4 Home Screen](screenshots/PHASE4_home_screen.png)
+![Phase 4 Home Screen](screenshots/phase4_home%20screen.png)
 
 **2. Add Goal Screen**
 
-![Phase 4 Add Goal Screen](screenshots/PHASE4_add_goal_screen.png)
+![Phase 4 Add Goal Screen](screenshots/phase4_add_goal_screen.png)
 
 **3. Input Validation**
 
@@ -138,7 +138,7 @@ The new goal is returned to the main screen through navigation.
 
 **4. Successfully Added Goal**
 
-![Phase 4 Successfully Added Goal](screenshots/PHASE4_successfully_added_goal.png)
+![Phase 4 Successfully Added Goal](screenshots/phase4_successfully_added_new_goal.png)
 
 ---
 
