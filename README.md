@@ -161,7 +161,7 @@ Database operations are organized in a separate database helper file to keep the
 
 ### Screenshot
 
-![Phase 5](screenshots/PHASE5.png)
+![Phase 5 demo](https://github.com/asmaatagelsir/Study-Planner/issues/1#issue-6678400070)
 
 ---
 
