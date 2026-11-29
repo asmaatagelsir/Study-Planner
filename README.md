@@ -113,7 +113,7 @@ Reusable widgets were also introduced to make the interface more organized and m
 
 **Empty State**
 
-![Phase 3 Empty State](/screenshots/empty_state.png)
+![Phase 3 Empty State](/screenshots/phase3_empty_state.png)
 
 ---
 
@@ -173,7 +173,7 @@ In this phase, Firebase Cloud Firestore was integrated to provide persistent sto
 
 ## Workflow
 
-![My Study Planner Workflow](/screenshots/study_planner_full_workflow.png)
+![My Study Planner Workflow](/screenshots/workflow.png)
 
 ---
 
