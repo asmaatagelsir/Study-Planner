@@ -142,26 +142,22 @@ The new goal is returned to the main screen through navigation.
 
 ---
 
-## Phase 5: Database Persistence with Firebase
+## Phase 5 – Firebase Integration
 
-The fifth phase introduced persistent storage using Firebase Firestore. Study goals are stored in the cloud, allowing the application to retrieve saved goals when reopened.
+In this phase, Firebase Cloud Firestore was integrated to provide persistent storage for study goals. Instead of storing goals temporarily in memory, the application now stores them in Firestore, allowing data to remain available when the application is reopened.
 
-Database operations are organized in a separate database helper file to keep the code structured.
+### Features Implemented
 
-**Features:**
-- Firebase initialization
-- Cloud database storage using Firebase Firestore
-- Insert new goals
-- Retrieve saved goals
-- Update completion status
-- Delete goals
-- Persistent data across app restarts
-- Firestore document IDs for goal management
-- Goal ordering using creation timestamps
+- **Firebase Integration:** Connected the Flutter application to Firebase using Firebase Core and Cloud Firestore.
+- **Add Goals:** New study goals are stored in the Firestore database.
+- **Retrieve Goals:** Previously saved goals are loaded when the application starts.
+- **Update Goals:** Study goals can be marked as completed, with the changes saved to Firestore.
+- **Delete Goals:** Goals can be removed from the database.
+- **Persistent Storage:** Study goals remain saved even after the application is restarted.
 
-### Screenshot
+### Demo Video
 
-![Phase 5 demo](https://github.com/asmaatagelsir/Study-Planner/issues/1#issue-6678400070)
+[▶ Watch the Phase 5 Screen Recording](https://github.com/asmaatagelsir/Study-Planner/issues/1#issue-6678400070)
 
 ---
 
