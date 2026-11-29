@@ -134,7 +134,7 @@ The new goal is returned to the main screen through navigation.
 
 **3. Input Validation**
 
-![Phase 4 Validation](screenshots/PHASE4_validation.png)
+![Phase 4 Validation](screenshots/phase4_validation.png)
 
 **4. Successfully Added Goal**
 
